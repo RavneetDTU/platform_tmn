@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Telegram Translator Unofficial">
+  <rect width="512" height="512" rx="112" fill="#0D9488"/>
+  <path fill="#FFFFFF" d="M156 168h200c13 0 24 11 24 24v88c0 13-11 24-24 24h-56l-40 36v-36h-104c-13 0-24-11-24-24v-88c0-13 11-24 24-24zm28 40v16h144v-16H184zm0 40v16h96v-16h-96z"/>
+  <circle cx="368" cy="352" r="72" fill="#115E59"/>
+  <path fill="#FFFFFF" d="M344 320h48v16h-16v64h-16v-64h-16z"/>
+</svg>

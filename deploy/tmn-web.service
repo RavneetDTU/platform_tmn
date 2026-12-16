@@ -1,0 +1,23 @@
+# Optional. Prefer nginx serving dist/ (deploy/nginx-5080.conf).
+# Use this only if nginx is not installed and you want Node to serve the build.
+#
+# sudo cp deploy/tmn-web.service /etc/systemd/system/tmn-web.service
+# sudo systemctl daemon-reload
+# sudo systemctl enable --now tmn-web
+
+[Unit]
+Description=TranslateMe unofficial Telegram web client
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/tmn-telegram
+ExecStart=/usr/bin/npm run serve:5080
+Restart=on-failure
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,212 @@
+import {
+  memo, useLayoutEffect, useRef,
+} from '../../lib/teact/teact';
+import { getActions, withGlobal } from '../../global';
+
+import type { GlobalState } from '../../global/types';
+
+import { STRICTERDOM_ENABLED } from '../../config';
+import { disableStrict, enableStrict } from '../../lib/fasterdom/stricterdom';
+import { selectSharedSettings } from '../../global/selectors/sharedState';
+import buildClassName from '../../util/buildClassName';
+import { loadAndChangeLanguage } from '../../util/localization';
+import { createStyledQrCode } from '../../util/qrCode/buildStyledQrCode';
+import { navigateBack } from './helpers/backNavigation';
+import { getSuggestedLanguage } from './helpers/getSuggestedLanguage';
+import tmnLogoUrl from '../../assets/tmn-logo.png'; // TMN
+import { TMN_PRIVACY_URL, TMN_SOURCE_URL } from '../../tmn/config'; // TMN
+
+import useAsync from '../../hooks/useAsync';
+import useFlag from '../../hooks/useFlag';
+import useLang from '../../hooks/useLang';
+import useLangString from '../../hooks/useLangString';
+import useLastCallback from '../../hooks/useLastCallback';
+import useMediaTransitionDeprecated from '../../hooks/useMediaTransitionDeprecated';
+import useMultiaccountInfo from '../../hooks/useMultiaccountInfo';
+
+import Button from '../ui/Button';
+import Loading from '../ui/Loading';
+import { TMN_STRINGS } from '../../tmn/strings'; // TMN
+
+type StateProps = {
+  auth: GlobalState['auth'];
+  connectionState: GlobalState['connectionState'];
+  language?: string;
+};
+
+const DATA_PREFIX = 'tg://login?token=';
+const QR_SIZE = 280;
+const QR_IMAGE_SIZE_RATIO = 0.4;
+const QR_CODE_MUTATION_DURATION = 50; // The library is asynchronous and we need to wait for its mutation code
+
+const AuthCode = ({
+  connectionState,
+  auth,
+  language,
+}: StateProps) => {
+  const {
+    returnToAuthPhoneNumber,
+    setSharedSettingOption,
+    loginWithPasskey,
+  } = getActions();
+
+  const { state, qrCode: authQrCode, passkeyOption } = auth;
+
+  const suggestedLanguage = getSuggestedLanguage();
+  const lang = useLang();
+  const qrCodeRef = useRef<HTMLDivElement>();
+
+  const isConnected = connectionState === 'connectionStateReady';
+  const continueText = useLangString('AuthContinueOnThisLanguage', suggestedLanguage);
+  const [isLoading, markIsLoading, unmarkIsLoading] = useFlag();
+  const [isQrMounted, markQrMounted, unmarkQrMounted] = useFlag();
+
+  const accountsInfo = useMultiaccountInfo();
+  const hasActiveAccount = Object.values(accountsInfo).length > 0;
+
+  const { result: qrCode } = useAsync(() => createStyledQrCode({
+    size: QR_SIZE,
+    image: tmnLogoUrl,
+    imageSize: QR_IMAGE_SIZE_RATIO,
+  }), []);
+
+  const transitionClassNames = useMediaTransitionDeprecated(isQrMounted);
+
+  useLayoutEffect(() => {
+    if (!authQrCode || !qrCode) {
+      return () => {
+        unmarkQrMounted();
+      };
+    }
+
+    if (!isConnected) {
+      return undefined;
+    }
+
+    const container = qrCodeRef.current!;
+    const data = `${DATA_PREFIX}${authQrCode.token}`;
+
+    if (STRICTERDOM_ENABLED) {
+      disableStrict();
+    }
+
+    qrCode.update({
+      data,
+    });
+
+    if (!isQrMounted) {
+      qrCode.append(container);
+      markQrMounted();
+    }
+
+    if (STRICTERDOM_ENABLED) {
+      window.setTimeout(() => {
+        enableStrict();
+      }, QR_CODE_MUTATION_DURATION);
+    }
+
+    return undefined;
+  }, [isConnected, authQrCode, isQrMounted, qrCode]);
+
+  const handleBackNavigation = useLastCallback(() => {
+    navigateBack();
+  });
+
+  const handleLangChange = useLastCallback(async () => {
+    markIsLoading();
+
+    try {
+      if (await loadAndChangeLanguage(suggestedLanguage)) {
+        setSharedSettingOption({ language: suggestedLanguage });
+      }
+    } finally {
+      unmarkIsLoading();
+    }
+  });
+
+  const handleReturnToAuthPhoneNumber = useLastCallback(() => {
+    returnToAuthPhoneNumber();
+  });
+
+  const handleLoginWithPasskey = useLastCallback(() => {
+    loginWithPasskey();
+  });
+
+  const isAuthReady = state === 'authorizationStateWaitQrCode';
+
+  return (
+    <div id="auth-qr-form" className="custom-scroll">
+      {hasActiveAccount && (
+        <Button
+          size="smaller"
+          round
+          color="translucent"
+          className="auth-close"
+          iconName="close"
+          onClick={handleBackNavigation}
+        />
+      )}
+      <div className="auth-form qr">
+        <div className="qr-outer">
+          <div
+            className={buildClassName('qr-inner', transitionClassNames)}
+            key="qr-inner"
+          >
+            <div
+              key="qr-container"
+              className="qr-container"
+              ref={qrCodeRef}
+              style={`width: ${QR_SIZE}px; height: ${QR_SIZE}px`}
+            />
+          </div>
+          {!isQrMounted && <div className="qr-loading"><Loading /></div>}
+        </div>
+        <h1>{TMN_STRINGS.loginTitle}</h1>
+        <p className="tmn-unofficial-notice">{TMN_STRINGS.loginSubtitle}</p>
+        <ol>
+          <li><span>{lang('LoginQRHelp1')}</span></li>
+          <li><span>{lang('LoginQRHelp2', undefined, { withNodes: true, withMarkdown: true })}</span></li>
+          <li><span>{lang('LoginQRHelp3')}</span></li>
+        </ol>
+        {isAuthReady && (
+          <Button className="auth-button" isText onClick={handleReturnToAuthPhoneNumber}>
+            {lang('LoginQRCancel')}
+          </Button>
+        )}
+        {passkeyOption && (
+          <Button className="auth-button" isText onClick={handleLoginWithPasskey}>
+            {lang('LoginPasskey')}
+          </Button>
+        )}
+        {suggestedLanguage && suggestedLanguage !== language && continueText && (
+          <Button className="auth-button" isText isLoading={isLoading} onClick={handleLangChange}>
+            {continueText}
+          </Button>
+        )}
+        <p className="tmn-auth-footer">
+          {TMN_STRINGS.unofficialFooter}
+          {' '}
+          <a href={TMN_PRIVACY_URL} target="_blank" rel="noreferrer">{TMN_STRINGS.privacyPolicy}</a>
+          {' · '}
+          <a href={TMN_SOURCE_URL} target="_blank" rel="noreferrer">{TMN_STRINGS.sourceCode}</a>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default memo(withGlobal(
+  (global): Complete<StateProps> => {
+    const {
+      connectionState, auth,
+    } = global;
+
+    const { language } = selectSharedSettings(global);
+
+    return {
+      connectionState,
+      auth,
+      language,
+    };
+  },
+)(AuthCode));

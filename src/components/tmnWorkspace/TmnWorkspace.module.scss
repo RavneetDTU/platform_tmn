@@ -1,0 +1,131 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-background);
+}
+
+.identity {
+  flex-shrink: 0;
+  padding: 0.75rem 0.75rem 0;
+}
+
+.identity .notice {
+  margin: 0;
+}
+
+.tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-borders);
+}
+
+.tab {
+  flex: 1;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-align: center;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--border-radius-default-tiny);
+}
+
+.tabActive {
+  color: var(--color-primary);
+  background: var(--color-primary-tint);
+}
+
+.body {
+  flex: 1;
+  padding: 0.75rem;
+  overflow-y: auto;
+}
+
+.notice,
+.empty,
+.paused {
+  margin: 0.5rem 0 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.stats {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.card {
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-default-small);
+}
+
+.speaker {
+  margin-bottom: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.original {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+
+.thumb {
+  display: block;
+  max-width: 100%;
+  max-height: 12rem;
+  margin-bottom: 0.5rem;
+  object-fit: contain;
+  border-radius: var(--border-radius-default-tiny);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.progress {
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.success {
+  margin: 1rem 0;
+  font-size: 1rem;
+  color: var(--color-text-green);
+}
+
+.audio {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.unofficial {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+}
