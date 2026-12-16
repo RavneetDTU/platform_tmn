@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block title %}Payment requests · TranslateMe Admin{% endblock %}
+{% block content %}
+<h1>Payment requests</h1>
+<div class="table-card">
+  <table>
+    <thead>
+      <tr><th>User</th><th>Method</th><th>Message</th><th>Status</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for payment in payments %}
+        <tr>
+          <td>{% if payment.username %}@{{ payment.username }}{% else %}{{ payment.user_id }}{% endif %}</td>
+          <td>{{ payment.method }}</td>
+          <td>{{ payment.message or "—" }}</td>
+          <td><span class="pill {{ payment.status }}">{{ status_labels.get(payment.status, payment.status) }}</span></td>
+          <td class="muted">{{ payment.created_at }}</td>
+          <td>
+            <form method="post" action="/admin/payments/{{ payment.id }}" style="display:flex; gap:6px;">
+              <select name="status">
+                {% for item in ['new', 'contacted', 'closed'] %}
+                  <option value="{{ item }}" {% if payment.status == item %}selected{% endif %}>{{ status_labels[item] }}</option>
+                {% endfor %}
+              </select>
+              <button class="tiny" type="submit">Update</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">No payment requests.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

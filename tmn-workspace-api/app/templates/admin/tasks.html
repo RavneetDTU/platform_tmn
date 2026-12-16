@@ -1,0 +1,73 @@
+{% extends "admin/base.html" %}
+{% block title %}Tasks · TranslateMe Admin{% endblock %}
+{% block content %}
+<h1>Load and assign tasks</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if created %}<p class="ok">Created {{ created }} task{{ '' if created == '1' else 's' }}.</p>{% endif %}
+<div class="grid-2">
+  <form class="card" method="post" action="/admin/tasks" enctype="multipart/form-data" style="padding: 18px;" hx-boost="false">
+    <div class="drop">
+      <strong>Drop a CSV, JSON, or ZIP of images and audio</strong>
+      <p class="muted">See docs/TASK_FORMAT.md</p>
+      <input type="file" name="file" accept=".csv,.json,.zip,text/csv,application/json,application/zip" required>
+    </div>
+    <div class="row-3">
+      <label>Task type
+        <select name="task_type">
+          {% for item in task_types %}
+            <option value="{{ item }}">{{ task_type_labels[item] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Sector
+        <select name="sector">
+          {% for sector in sectors %}
+            <option value="{{ sector }}">{{ sector_labels[sector] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Language
+        <select name="language">
+          {% for language in languages %}
+            <option value="{{ language }}" {% if language == 'isiZulu' %}selected{% endif %}>{{ language }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label style="margin-top:12px;">Instructions for contributors
+      <textarea name="instructions" required placeholder="What should the contributor write?"></textarea>
+    </label>
+    <p><strong>Assign to</strong></p>
+    <label class="choice"><input type="radio" name="assign_mode" value="usernames" checked> Specific usernames
+      <input name="assign_usernames" placeholder="@username, @username" value="{{ preset_usernames|join(', ') }}" style="margin-top:8px;">
+    </label>
+    <label class="choice"><input type="radio" name="assign_mode" value="group"> Language and sector group<br><span class="muted">Approved contributors in this language and sector</span></label>
+    <label class="choice"><input type="radio" name="assign_mode" value="open_pool"> Open pool<br><span class="muted">Anyone approved in this language</span></label>
+    <div class="row-3" style="margin-top:12px;">
+      <label>Name <input name="name" placeholder="Batch name"></label>
+      <label>Due date (optional) <input name="due_date" type="date"></label>
+      <label>Answers needed per task
+        <input name="answers_needed" type="number" min="1" value="1">
+      </label>
+    </div>
+    <p style="text-align:right;"><button type="submit">Create tasks</button></p>
+  </form>
+  <section class="card" style="padding: 18px;">
+    <h2>Recent batches</h2>
+    <table>
+      <thead><tr><th>Batch</th><th>Assigned to</th><th>Done</th></tr></thead>
+      <tbody>
+        {% for batch in batches %}
+          <tr>
+            <td><strong>{{ batch.name }}</strong><br><span class="muted">{{ task_type_labels.get(batch.task_type, batch.task_type) }} · {{ sector_labels.get(batch.sector, batch.sector) }}</span></td>
+            <td>{{ batch.assigned_to }}</td>
+            <td>{{ batch.done_count }} / {{ batch.task_count }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="muted">No batches yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+<tr id="user-{{ user.id }}">
+  <td><input form="assign-tasks" type="checkbox" name="usernames" value="{{ user.username or '' }}" {% if not user.username %}disabled{% endif %}></td>
+  <td>
+    <strong>{{ user.display_name or "—" }}</strong><br>
+    <span class="muted">{% if user.username %}@{{ user.username }}{% else %}no username{% endif %}</span>
+  </td>
+  <td>{{ user.language_level or "—" }}</td>
+  <td>{{ user.sector_work or "—" }}</td>
+  <td>{{ user.province or "—" }}</td>
+  <td><span class="pill {{ user.status }}">{{ user.status_label }}</span></td>
+  <td>{{ user.approved_items }}</td>
+  <td class="actions">
+    {% if user.status != 'approved' %}
+      <button type="button" class="tiny" hx-post="/admin/users/{{ user.id }}/approve" hx-target="#user-{{ user.id }}" hx-swap="outerHTML">Approve</button>
+    {% endif %}
+    {% if user.status != 'on_hold' %}
+      <button type="button" class="tiny ghost" hx-post="/admin/users/{{ user.id }}/hold" hx-target="#user-{{ user.id }}" hx-swap="outerHTML">Hold</button>
+    {% else %}
+      <button type="button" class="tiny ghost" hx-post="/admin/users/{{ user.id }}/approve" hx-target="#user-{{ user.id }}" hx-swap="outerHTML">Review</button>
+    {% endif %}
+  </td>
+</tr>

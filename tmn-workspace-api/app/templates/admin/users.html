@@ -1,0 +1,79 @@
+{% extends "admin/base.html" %}
+{% block title %}Users · TranslateMe Admin{% endblock %}
+{% block content %}
+<div class="top">
+  <h1>Users</h1>
+  <form method="get" action="/admin/users" style="display:flex; gap:8px;">
+    <input name="q" value="{{ filters.q }}" placeholder="Search name or @username">
+    <button type="submit" class="ghost">Search</button>
+  </form>
+</div>
+<section class="stats">
+  <div class="stat"><span>All users</span><strong>{{ stats.all_users }}</strong></div>
+  <div class="stat review"><span>Under review</span><strong>{{ stats.under_review }}</strong></div>
+  <div class="stat ok"><span>Approved</span><strong>{{ stats.approved }}</strong></div>
+  <div class="stat"><span>Active this week</span><strong>{{ stats.active_this_week }}</strong></div>
+</section>
+<form class="filters" method="get" action="/admin/users" hx-get="/admin/users" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true">
+  <label>Language
+    <select name="language" onchange="this.form.requestSubmit()">
+      <option value="">All</option>
+      {% for language in languages %}
+        <option value="{{ language }}" {% if filters.language == language %}selected{% endif %}>{{ language }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Sector
+    <select name="sector" onchange="this.form.requestSubmit()">
+      <option value="">All sectors</option>
+      {% for sector in sectors %}
+        <option value="{{ sector }}" {% if filters.sector == sector %}selected{% endif %}>{{ sector_labels[sector] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status" onchange="this.form.requestSubmit()">
+      <option value="">All</option>
+      {% for item in statuses %}
+        <option value="{{ item }}" {% if filters.status == item %}selected{% endif %}>{{ status_labels[item] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Province
+    <select name="province" onchange="this.form.requestSubmit()">
+      <option value="">All</option>
+      {% for province in provinces %}
+        <option value="{{ province }}" {% if filters.province == province %}selected{% endif %}>{{ province }}</option>
+      {% endfor %}
+    </select>
+  </label>
+</form>
+<form id="assign-tasks" method="get" action="/admin/tasks"></form>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>User</th>
+          <th>First language</th>
+          <th>Sector · work</th>
+          <th>Province</th>
+          <th>Status</th>
+          <th>Approved items</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          {% include "admin/user_row.html" %}
+        {% else %}
+          <tr><td colspan="8" class="muted">No contributors match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="display:flex; justify-content:space-between; align-items:center;">
+    <span class="muted">{{ users|length }} shown</span>
+    <button type="submit" form="assign-tasks">Assign tasks to selected</button>
+  </p>
+{% endblock %}

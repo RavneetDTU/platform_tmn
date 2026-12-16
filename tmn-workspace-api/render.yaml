@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: tmn-workspace-api
+    runtime: docker
+    region: oregon
+    plan: starter
+    healthCheckPath: /health
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: CHAT_WORKSPACE_ENABLED
+        value: "true"
+      - key: VETTING_API_URL
+        sync: false
+      - key: VETTING_CALLBACK_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TASK_ASSIGNMENT_MINUTES
+        value: "15"
+      - key: UPLOAD_MAX_BYTES
+        value: "10485760"
+      - key: ACCESS_TOKEN_MINUTES
+        value: "1440"
+      - key: REFRESH_TOKEN_DAYS
+        value: "30"
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
+        sync: false
+      - key: R2_ENDPOINT_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false

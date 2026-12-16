@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+{% block title %}Submissions · TranslateMe Admin{% endblock %}
+{% block content %}
+<div class="top">
+  <h1>Submissions</h1>
+  <div style="display:flex; gap:8px;">
+    <a class="button ghost" href="/admin/submissions/export?format=csv&source={{ filters.source }}&sector={{ filters.sector }}&type={{ filters.type }}&status={{ filters.status }}&username={{ filters.username }}">Download CSV</a>
+    <a class="button ghost" href="/admin/submissions/export?format=jsonl&source={{ filters.source }}&sector={{ filters.sector }}&type={{ filters.type }}&status={{ filters.status }}&username={{ filters.username }}">Download JSONL</a>
+  </div>
+</div>
+<form class="filters" method="get" action="/admin/submissions">
+  <label>Source
+    <select name="source" onchange="this.form.requestSubmit()">
+      <option value="">All</option>
+      <option value="chat" {% if filters.source == 'chat' %}selected{% endif %}>Chat</option>
+      <option value="task" {% if filters.source == 'task' %}selected{% endif %}>Task</option>
+    </select>
+  </label>
+  <label>Sector
+    <select name="sector" onchange="this.form.requestSubmit()">
+      <option value="">All sectors</option>
+      {% for sector in sectors %}
+        <option value="{{ sector }}" {% if filters.sector == sector %}selected{% endif %}>{{ sector_labels[sector] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Type
+    <select name="type" onchange="this.form.requestSubmit()">
+      <option value="">All types</option>
+      {% for item in task_types %}
+        <option value="{{ item }}" {% if filters.type == item %}selected{% endif %}>{{ task_type_labels[item] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status" onchange="this.form.requestSubmit()">
+      <option value="">All</option>
+      {% for item in ['new', 'sent_to_vetting', 'vetted', 'rejected'] %}
+        <option value="{{ item }}" {% if filters.status == item %}selected{% endif %}>{{ status_labels[item] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Username <input name="username" value="{{ filters.username }}" placeholder="@username"></label>
+  <button class="ghost" type="submit">Filter</button>
+</form>
+<form method="post" action="/admin/submissions/send">
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th></th><th>Item</th><th>Type</th><th>Language</th><th>Sector</th><th>From</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><input type="checkbox" name="item" value="{{ row.source }}:{{ row.id }}"></td>
+            <td>{{ row.preview or "(empty)" }}</td>
+            <td>{{ row.type_label }}<br><span class="muted">{{ row.source }}</span></td>
+            <td>{{ row.language or "—" }}</td>
+            <td>{{ row.sector_label }}</td>
+            <td>{% if row.username %}@{{ row.username }}{% else %}—{% endif %}</td>
+            <td><span class="pill {{ row.status }}">{{ row.status_label }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="muted">No submissions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="display:flex; justify-content:space-between;">
+    <span class="muted">Downloads include language, sector, task type and contributor profile. No names or group names.</span>
+    <button type="submit">Send selected to vetting platform</button>
+  </p>
+</form>
+{% endblock %}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TranslateMe Admin{% endblock %}</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --ink: #1c2430;
+      --muted: #667085;
+      --line: #e6eaf0;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --mint: #e7f6f2;
+      --amber: #b45309;
+      --green: #157a45;
+      --red: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+    a { color: inherit; }
+    .layout { display: flex; min-height: 100vh; }
+    aside { width: 240px; background: #fff; border-right: 1px solid var(--line); padding: 22px 16px; display: flex; flex-direction: column; }
+    .brand { display: flex; gap: 10px; align-items: center; margin-bottom: 28px; }
+    .mark { width: 36px; height: 36px; border-radius: 10px; background: var(--teal); color: white; display: grid; place-items: center; font-weight: 700; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; }
+    nav a { display: flex; justify-content: space-between; align-items: center; text-decoration: none; padding: 10px 12px; border-radius: 10px; margin-bottom: 4px; color: var(--ink); }
+    nav a.active { background: var(--mint); color: var(--teal-dark); font-weight: 600; }
+    .badge { background: #eef2f6; border-radius: 999px; padding: 2px 8px; font-size: 12px; }
+    .note { margin-top: auto; background: #f7f8fa; border-radius: 12px; padding: 12px; color: var(--muted); font-size: 13px; }
+    main { flex: 1; padding: 28px 32px 48px; }
+    h1 { margin: 0 0 18px; font-size: 28px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat, .card, .table-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    .stat { padding: 14px 16px; }
+    .stat span { display: block; color: var(--muted); font-size: 13px; }
+    .stat strong { font-size: 28px; }
+    .stat.review strong { color: var(--amber); }
+    .stat.ok strong { color: var(--green); }
+    .filters { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 12px; }
+    label { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    input, select, textarea { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: white; color: var(--ink); }
+    textarea { width: 100%; min-height: 84px; }
+    button, .button { background: var(--teal); color: white; border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+    button.ghost, .button.ghost { background: white; color: var(--ink); border: 1px solid var(--line); }
+    button.tiny { padding: 6px 10px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 12px; border-bottom: 1px solid var(--line); }
+    td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .pill { border-radius: 999px; padding: 3px 8px; font-size: 12px; background: #f2f4f7; display: inline-block; }
+    .pill.under_review, .pill.new { background: #fff6e5; color: var(--amber); }
+    .pill.approved, .pill.vetted { background: #e8f7ee; color: var(--green); }
+    .pill.on_hold, .pill.sent_to_vetting { background: #fff6e5; color: var(--amber); }
+    .pill.rejected { background: #fdecec; color: var(--red); }
+    .top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 16px; }
+    .drop { border: 1px dashed #b7e0d6; background: #f3fbf8; border-radius: 14px; padding: 22px; text-align: center; margin-bottom: 14px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .choice { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .choice:has(input:checked) { border-color: var(--teal); background: #f3fbf8; }
+    .error { background: #fdecec; color: var(--red); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }
+    .ok { background: #e8f7ee; color: var(--green); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; }
+    .login { width: 380px; background: white; border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .actions { display: flex; gap: 6px; }
+    @media (max-width: 980px) {
+      .layout { display: block; }
+      aside { width: auto; }
+      .stats, .grid-2, .row-3 { grid-template-columns: 1fr; }
+      main { padding: 16px; }
+    }
+  </style>
+</head>
+<body hx-boost="true">
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <div class="mark">T</div>
+        <div><strong>TranslateMe</strong><small>Admin panel</small></div>
+      </div>
+      <nav>
+        <a href="/admin/users" class="{{ 'active' if active == 'users' else '' }}">Users</a>
+        <a href="/admin/tasks" class="{{ 'active' if active == 'tasks' else '' }}">Tasks</a>
+        <a href="/admin/submissions" class="{{ 'active' if active == 'submissions' else '' }}">Submissions</a>
+        <a href="/admin/payments" class="{{ 'active' if active == 'payments' else '' }}">
+          Payment requests
+          {% if nav_payments %}<span class="badge">{{ nav_payments }}</span>{% endif %}
+        </a>
+      </nav>
+      <div class="note">Final checking happens on the vetting platform.</div>
+      <form method="post" action="/admin/logout" style="margin-top: 12px;">
+        <button class="ghost" type="submit">Log out</button>
+      </form>
+    </aside>
+    <main id="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
